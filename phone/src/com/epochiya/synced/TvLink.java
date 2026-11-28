@@ -116,6 +116,11 @@ final class TvLink {
         return state == State.CONNECTED;
     }
 
+    /** The live ADB connection, for extra channels such as the Verse browser. */
+    AdbConnection adb() {
+        return connected() ? connection : null;
+    }
+
     List<TvApp> cachedApps() {
         return apps;
     }

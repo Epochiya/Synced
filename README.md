@@ -10,7 +10,9 @@ Control an Android TV / Google TV box from any Android phone or tablet: a remote
   - Tap to click, hold to long-press
   - Two fingers to scroll, two-finger tap to go back
   - Double-tap and hold to drag or swipe
-- **Keyboard:** live typing in any language, including scripts that TV remotes can't type. Also arrows, backspace, Enter, and pasting your phone's clipboard onto the TV.
+- **Scroll wheel:** a ribbed strip beside the touchpad that scrolls wherever the pointer is, notch by notch with haptics. It works in TV apps that ignore mouse wheels, because each notch is sent as a gentle swipe.
+- **Keyboard:** the keyboard button on the Remote, Touchpad and Browser pages opens it. Live typing works in any language, including scripts TV remotes can't type. It also has arrows, backspace, Enter, and pasting your phone's clipboard onto the TV.
+- **Browser:** full control of **[Verse](https://github.com/Epochiya/Verse)**, the private TV browser. Address and search bar, back, forward, reload, home, tabs, Shields, and answers to its redirect and pop-up warnings. Synced can install Verse on the TV for you; that's the only time Synced uses the internet.
 - **Apps:** every TV app with its real name and banner. Tap to open it, or hold to pin it to the remote.
 - **Phone volume buttons:** control the TV's volume.
 - **Customize:** accent color, Midnight or AMOLED theme, pointer and scroll speed, natural scrolling, haptics, live typing, keep the screen awake, and whether to show media controls.

@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.epochiya.synced">
 
-    <!-- Talks to the TV over the local network (ADB on port 5555). No other network use. -->
+    <!-- Talks to the TV over the local network (ADB on port 5555). The only other network use: when you tap
+         "Install Verse on the TV", the phone downloads Verse from its GitHub release. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />

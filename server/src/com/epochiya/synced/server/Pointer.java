@@ -69,10 +69,38 @@ final class Pointer {
         }
     }
 
+    /**
+     * Scrolls by dragging a finger at the pointer. TV apps often ignore mouse-wheel events, but every
+     * scrollable view understands a swipe. The finger pauses before lifting so it doesn't fling or click.
+     * Positive v moves the content down (like scrolling up), positive h moves it right.
+     */
     void scroll(float h, float v) {
-        long now = SystemClock.uptimeMillis();
-        input.inject(motion(now, MotionEvent.ACTION_SCROLL, InputDevice.SOURCE_MOUSE, v, h));
+        if (touchDownTime >= 0) return;
+        float distX = h * STEP_PX, distY = v * STEP_PX;
+        float startX = Math.max(MARGIN, Math.min(width - MARGIN, x));
+        float startY = Math.max(MARGIN, Math.min(height - MARGIN, y));
+        // Keep the whole swipe on screen.
+        startY = Math.max(MARGIN, Math.min(height - MARGIN, startY + distY)) - distY;
+        startX = Math.max(MARGIN, Math.min(width - MARGIN, startX + distX)) - distX;
+        float saveX = x, saveY = y;
+        long down = SystemClock.uptimeMillis();
+        x = startX;
+        y = startY;
+        input.inject(motion(down, MotionEvent.ACTION_DOWN, InputDevice.SOURCE_TOUCHSCREEN, 0, 0));
+        for (int i = 1; i <= 5; i++) {
+            SystemClock.sleep(8);
+            x = startX + distX * i / 5f;
+            y = startY + distY * i / 5f;
+            input.inject(motion(down, MotionEvent.ACTION_MOVE, InputDevice.SOURCE_TOUCHSCREEN, 0, 0));
+        }
+        SystemClock.sleep(60);
+        input.inject(motion(down, MotionEvent.ACTION_MOVE, InputDevice.SOURCE_TOUCHSCREEN, 0, 0));
+        input.inject(motion(down, MotionEvent.ACTION_UP, InputDevice.SOURCE_TOUCHSCREEN, 0, 0));
+        x = saveX;
+        y = saveY;
     }
+
+    private static final float STEP_PX = 110, MARGIN = 60;
 
     private MotionEvent motion(long downTime, int action, int source, float vscroll, float hscroll) {
         MotionEvent.PointerProperties props = new MotionEvent.PointerProperties();

@@ -97,6 +97,14 @@ final class Ui {
         return t;
     }
 
+    TextView sectionLabel(String name) {
+        TextView t = text(13, MUTED, true);
+        t.setText(name.toUpperCase());
+        t.setLetterSpacing(0.1f);
+        t.setPadding(dp(4), dp(18), 0, dp(8));
+        return t;
+    }
+
     void haptic(View v) {
         if (prefs.on(Prefs.HAPTICS)) {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);

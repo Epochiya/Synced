@@ -25,9 +25,9 @@ import java.util.List;
 public class MainActivity extends Activity implements TvLink.Listener {
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
-    private static final int REMOTE = 0, TOUCHPAD = 1, KEYBOARD = 2, APPS = 3;
-    private static final int[] TAB_ICONS = {R.drawable.ic_remote, R.drawable.ic_mouse, R.drawable.ic_keyboard, R.drawable.ic_apps};
-    private static final String[] TAB_NAMES = {"Remote", "Touchpad", "Keyboard", "Apps"};
+    private static final int REMOTE = 0, TOUCHPAD = 1, BROWSER = 2, APPS = 3;
+    private static final int[] TAB_ICONS = {R.drawable.ic_remote, R.drawable.ic_mouse, R.drawable.ic_globe, R.drawable.ic_apps};
+    private static final String[] TAB_NAMES = {"Remote", "Touchpad", "Browser", "Apps"};
 
     private Prefs prefs;
     private TvLink link;
@@ -41,6 +41,7 @@ public class MainActivity extends Activity implements TvLink.Listener {
     private int tab = REMOTE;
     private int builtRev = -1;
     private boolean scanning;
+    private View keyboardPanel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,7 +96,7 @@ public class MainActivity extends Activity implements TvLink.Listener {
     private void build() {
         builtRev = prefs.rev();
         ui = new Ui(this, prefs);
-        pages = new Pages(this, ui, link);
+        pages = new Pages(this, ui, link, this::toggleKeyboard);
         getWindow().setStatusBarColor(ui.background);
         getWindow().setNavigationBarColor(ui.background);
 
@@ -159,8 +160,9 @@ public class MainActivity extends Activity implements TvLink.Listener {
             item.addView(icon, new LinearLayout.LayoutParams(WRAP, ui.dp(32)));
             TextView label = ui.text(12, Ui.MUTED, true);
             label.setText(TAB_NAMES[i]);
+            label.setGravity(Gravity.CENTER);
             label.setPadding(0, ui.dp(4), 0, 0);
-            item.addView(label);
+            item.addView(label, new LinearLayout.LayoutParams(MATCH, WRAP));
             nav.addView(item, new LinearLayout.LayoutParams(0, WRAP, 1f));
         }
         root.addView(nav, new LinearLayout.LayoutParams(MATCH, WRAP));
@@ -175,10 +177,12 @@ public class MainActivity extends Activity implements TvLink.Listener {
         if (tab == TOUCHPAD && index != TOUCHPAD) link.cursor(false);
         tab = index;
         content.removeAllViews();
+        keyboardPanel = null;
+        VerseChannel.get(link).setListener(null);
         View page;
         switch (index) {
             case TOUCHPAD: page = pages.touchpad(); break;
-            case KEYBOARD: page = pages.keyboard(); break;
+            case BROWSER: page = pages.browser(VerseChannel.get(link)); break;
             case APPS: page = pages.apps(() -> builtRev = -1); break;
             default:
                 if (wide()) {
@@ -242,6 +246,33 @@ public class MainActivity extends Activity implements TvLink.Listener {
         banner.setText(message);
         banner.setVisibility(message == null ? View.GONE : View.VISIBLE);
         if (state == TvLink.State.CONNECTED && tab == TOUCHPAD) link.cursor(true);
+    }
+
+    // ---------- keyboard panel ----------
+
+    /** Slides the keyboard panel up over the current page (Remote, Touchpad or Browser), or closes it. */
+    private void toggleKeyboard() {
+        if (keyboardPanel != null) {
+            hideKeyboard();
+            return;
+        }
+        keyboardPanel = pages.keyboardPanel(this::hideKeyboard);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM);
+        lp.setMargins(ui.dp(12), 0, ui.dp(12), ui.dp(8));
+        keyboardPanel.setElevation(ui.dp(12));
+        content.addView(keyboardPanel, lp);
+    }
+
+    private void hideKeyboard() {
+        if (keyboardPanel == null) return;
+        content.removeView(keyboardPanel);
+        keyboardPanel = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (keyboardPanel != null) hideKeyboard();
+        else super.onBackPressed();
     }
 
     // ---------- devices ----------
