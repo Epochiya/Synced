@@ -74,6 +74,8 @@ public final class Server {
             }
         } finally {
             pointer.setVisible(false);
+            // Phone disconnected: don't leave the pointer overlay running in the background.
+            Shell.run("am", "stopservice", "-n", "com.epochiya.synced.cursor/.CursorService");
             System.exit(0);
         }
     }
