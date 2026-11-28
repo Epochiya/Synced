@@ -12,6 +12,8 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.SIGNING_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,10 +51,10 @@ jobs:
           path: build/Synced.apk
           if-no-files-found: error
 
-      # Publish every build on main as a GitHub Release, so the APKs have a direct download link:
-      # https://github.com/${{ github.repository }}/releases/latest
+      # Releases must always be signed with the same key, or phones/TVs refuse the update. So publish only
+      # when the permanent key is configured (repository secrets SIGNING_KEYSTORE_B64 + SIGNING_PASS).
       - name: Publish release
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && env.HAS_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
