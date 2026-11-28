@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.epochiya.synced.cursor">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Only used to listen on 127.0.0.1 for pointer positions from the Synced server. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_cursor"
+        android:label="@string/app_name">
+        <!-- Exported so the ADB shell can start it. It only draws a pointer; it has no other abilities. -->
+        <service
+            android:name=".CursorService"
+            android:exported="true" />
+    </application>
+</manifest>
