@@ -10,12 +10,12 @@ Control an Android TV / Google TV box from any Android phone or tablet: a remote
   - Tap to click, hold to long-press
   - Two fingers to scroll, two-finger tap to go back
   - Double-tap and hold to drag or swipe
-- **Scroll wheel:** a ribbed strip beside the touchpad that scrolls wherever the pointer is, notch by notch with haptics. It works in TV apps that ignore mouse wheels, because each notch is sent as a gentle swipe.
-- **Keyboard:** the keyboard button on the Remote, Touchpad and Browser pages opens it. Live typing works in any language, including scripts TV remotes can't type. It also has arrows, backspace, Enter, and pasting your phone's clipboard onto the TV.
+- **Scroll wheel:** a ribbed strip beside the touchpad that scrolls wherever the pointer is, notch by notch with haptics. It works in TV apps that ignore mouse wheels, because each notch is sent as a gentle swipe. It can sit on the right or the left of the touchpad.
+- **Keyboard:** the keyboard button on the Remote, Touchpad and Browser pages opens it. Live typing works in any language, including scripts TV remotes can't type. It also has arrows, backspace, Enter, and pasting your phone's clipboard onto the TV. While Synced is connected, the TV's own on-screen keyboard stays hidden, so it never pops up over what you're doing; your usual TV keyboard comes back as soon as Synced disconnects.
 - **Browser:** full control of **[Verse](https://github.com/Epochiya/Verse)**, the private TV browser. Address and search bar, back, forward, reload, home, tabs, Shields, and answers to its redirect and pop-up warnings. Synced can install Verse on the TV for you; that's the only time Synced uses the internet.
 - **Apps:** every TV app with its real name and banner. Tap to open it, or hold to pin it to the remote.
 - **Phone volume buttons:** control the TV's volume.
-- **Customize:** accent color, Midnight or AMOLED theme, pointer and scroll speed, natural scrolling, haptics, live typing, keep the screen awake, and whether to show media controls.
+- **Customize:** accent color, Midnight or AMOLED theme, pointer size (small to huge) and look (white or black arrow, ring or dot), pointer and scroll speed, natural scrolling, which side the scroll wheel is on, hiding the TV keyboard, haptics, live typing, keeping the screen awake, and whether to show media controls.
 - **Phones, tablets and foldables:** wide screens show the remote and touchpad side by side.
 - **Works on your phone's hotspot:** connect the TV to the hotspot and Synced finds it.
 
@@ -26,7 +26,7 @@ Control an Android TV / Google TV box from any Android phone or tablet: a remote
 3. Install `Synced.apk` on your phone (see below) and open it. It searches your network, or you can tap the status bar to enter the TV's IP.
 4. The TV asks **"Allow USB debugging?"** Tick **Always allow** and press **OK**. You only do this once per phone.
 
-The first time it connects, Synced installs a tiny helper on the TV, **Synced cursor**, which only draws the pointer.
+The first time it connects, Synced installs a tiny helper on the TV, **Synced pointer**. It draws the pointer and provides a keyboard that never shows itself, used only while Synced is connected.
 
 To stop a phone from controlling the TV, go to **TV Settings → Developer options → Revoke debugging authorizations**.
 

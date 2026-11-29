@@ -40,11 +40,19 @@ public class CursorService extends Service {
     private volatile int targetX, targetY;
     private volatile boolean targetVisible;
     private volatile boolean updatePosted;
+    private static volatile boolean linked;
+    private int sizePx;
+    private boolean centered;
+
+    /** Whether the Synced input server is connected right now. */
+    static boolean linked() {
+        return linked;
+    }
 
     private final Runnable apply = () -> {
         updatePosted = false;
-        arrow.setTranslationX(targetX);
-        arrow.setTranslationY(targetY);
+        arrow.setTranslationX(targetX - (centered ? sizePx / 2f : 0));
+        arrow.setTranslationY(targetY - (centered ? sizePx / 2f : 0));
         arrow.setVisibility(targetVisible ? View.VISIBLE : View.GONE);
         main.removeCallbacks(this.hide);
         if (targetVisible) main.postDelayed(this.hide, HIDE_AFTER_MS);
@@ -65,8 +73,8 @@ public class CursorService extends Service {
         windows = getSystemService(WindowManager.class);
         overlay = new FrameLayout(this);
         arrow = new ArrowView(this);
-        int size = Math.round(36 * getResources().getDisplayMetrics().density);
-        overlay.addView(arrow, new FrameLayout.LayoutParams(size, size));
+        sizePx = Math.round(36 * getResources().getDisplayMetrics().density);
+        overlay.addView(arrow, new FrameLayout.LayoutParams(sizePx, sizePx));
         arrow.setVisibility(View.GONE);
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
@@ -106,18 +114,29 @@ public class CursorService extends Service {
             server = new ServerSocket(PORT, 1, InetAddress.getLoopbackAddress());
             while (true) {
                 try (Socket client = server.accept()) {
+                    linked = true;
                     DataInputStream in = new DataInputStream(new BufferedInputStream(client.getInputStream()));
                     while (true) {
-                        targetX = in.readInt();
-                        targetY = in.readInt();
-                        targetVisible = in.readInt() != 0;
+                        int x = in.readInt(), y = in.readInt(), z = in.readInt();
+                        if (x == STYLE_MARK) {
+                            // A style record: y is the size step, z the look.
+                            main.post(() -> applyStyle(y, z));
+                            continue;
+                        }
+                        targetX = x;
+                        targetY = y;
+                        targetVisible = z != 0;
                         if (!updatePosted) {
                             updatePosted = true;
                             main.post(apply);
                         }
                     }
                 } catch (IOException ignored) {
-                    // Client left; wait for the next one.
+                    // Client left (Synced disconnected or was closed): give the TV its own keyboard back.
+                } finally {
+                    linked = false;
+                    QuietKeyboard.release();
+                    main.post(hide);
                 }
             }
         } catch (IOException e) {
@@ -125,27 +144,61 @@ public class CursorService extends Service {
         }
     }
 
-    /** White arrow with a dark outline so it reads on any background. Tip is at the view's top-left. */
+    static final int STYLE_MARK = Integer.MIN_VALUE;
+    private static final int[] SIZES_DP = {24, 36, 50, 68};
+    static final int LIGHT_ARROW = 0, DARK_ARROW = 1, RING = 2, DOT = 3;
+
+    /** Changes the pointer's size (0 small to 3 huge) and look (arrow light or dark, ring, dot). */
+    private void applyStyle(int sizeStep, int look) {
+        sizePx = Math.round(SIZES_DP[Math.max(0, Math.min(SIZES_DP.length - 1, sizeStep))]
+                * getResources().getDisplayMetrics().density);
+        centered = look == RING || look == DOT;
+        ((ArrowView) arrow).setLook(look);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) arrow.getLayoutParams();
+        lp.width = sizePx;
+        lp.height = sizePx;
+        arrow.setLayoutParams(lp);
+        main.post(apply);
+    }
+
+    /**
+     * The pointer. Arrows (light or dark) point from the view's top-left corner; the ring and the dot are
+     * centered on the spot they point at. Every look has a contrasting outline so it reads on any background.
+     */
     private static final class ArrowView extends View {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private int look = LIGHT_ARROW;
 
         ArrowView(android.content.Context c) {
             super(c);
-            fill.setColor(Color.WHITE);
-            fill.setShadowLayer(6f, 0f, 2f, 0x80000000);
-            stroke.setColor(0xFF0B1020);
             stroke.setStyle(Paint.Style.STROKE);
             stroke.setStrokeJoin(Paint.Join.ROUND);
             setLayerType(LAYER_TYPE_SOFTWARE, null);
+            setLook(LIGHT_ARROW);
+        }
+
+        void setLook(int look) {
+            this.look = look;
+            boolean dark = look == DARK_ARROW;
+            fill.setColor(dark ? 0xFF0B1020 : Color.WHITE);
+            fill.setShadowLayer(6f, 0f, 2f, dark ? 0x80FFFFFF : 0x80000000);
+            stroke.setColor(dark ? Color.WHITE : 0xFF0B1020);
+            rebuild(getWidth());
+            invalidate();
         }
 
         @Override
         protected void onSizeChanged(int w, int h, int ow, int oh) {
+            rebuild(w);
+        }
+
+        private void rebuild(int w) {
             float s = w / 24f;
             stroke.setStrokeWidth(1.4f * s);
             path.reset();
+            if (look == RING || look == DOT) return;
             path.moveTo(2 * s, 1 * s);
             path.lineTo(18 * s, 11 * s);
             path.lineTo(11 * s, 12.5f * s);
@@ -158,8 +211,25 @@ public class CursorService extends Service {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            canvas.drawPath(path, fill);
-            canvas.drawPath(path, stroke);
+            float w = getWidth(), c = w / 2f;
+            if (look == RING) {
+                Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+                ring.setStyle(Paint.Style.STROKE);
+                ring.setStrokeWidth(w * 0.11f);
+                ring.setColor(0xFF0B1020);
+                canvas.drawCircle(c, c, w * 0.36f, ring);
+                ring.setStrokeWidth(w * 0.06f);
+                ring.setColor(Color.WHITE);
+                canvas.drawCircle(c, c, w * 0.36f, ring);
+                canvas.drawCircle(c, c, w * 0.06f, fill);
+            } else if (look == DOT) {
+                canvas.drawCircle(c, c, w * 0.26f, fill);
+                stroke.setStrokeWidth(w * 0.06f);
+                canvas.drawCircle(c, c, w * 0.26f, stroke);
+            } else {
+                canvas.drawPath(path, fill);
+                canvas.drawPath(path, stroke);
+            }
         }
     }
 }
