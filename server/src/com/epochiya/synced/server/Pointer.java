@@ -11,7 +11,7 @@ final class Pointer {
 
     private final Input input;
     private final int width, height;
-    private final CursorLink cursor = new CursorLink();
+    final CursorLink cursor = new CursorLink();
     private float x, y;
     private boolean visible;
     private long touchDownTime = -1;

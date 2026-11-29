@@ -30,6 +30,8 @@ public final class Server {
     static final int LAUNCH = 9;     // utf component
     static final int APPS = 10;      // reply: u16 count, then (utf component, utf label, bool banner, i32 len, png)
     static final int PING = 11;      // reply: PING
+    static final int STYLE = 12;     // u8 pointer size step (0-3), u8 look (0 light arrow, 1 dark arrow, 2 ring, 3 dot)
+    static final int QUIET = 13;     // bool: swap the TV's on-screen keyboard for the quiet one while connected
 
     public static void main(String[] args) throws IOException {
         if (Looper.myLooper() == null) Looper.prepareMainLooper();
@@ -46,6 +48,11 @@ public final class Server {
         }
         int[] size = Shell.displaySize();
         Pointer pointer = new Pointer(input, size[0], size[1]);
+        Keyboard keyboard = new Keyboard();
+        // Approvals made with "Always allow" shouldn't lapse after a week without use.
+        Shell.run("settings", "put", "global", "adb_allowed_connection_time", "0");
+        // Hold the link to the pointer app for the whole session; the quiet keyboard uses it to know we're here.
+        pointer.cursor.connectWithin(3000);
         out.writeUTF("SYNCED " + PROTOCOL + " " + size[0] + " " + size[1]);
         out.flush();
 
@@ -69,10 +76,13 @@ public final class Server {
                     case LAUNCH: Shell.run("am", "start", "-n", in.readUTF()); break;
                     case APPS: Apps.write(out); out.flush(); break;
                     case PING: out.writeByte(PING); out.flush(); break;
+                    case STYLE: pointer.cursor.style(in.readUnsignedByte(), in.readUnsignedByte()); break;
+                    case QUIET: keyboard.quiet(in.readBoolean()); break;
                     default: return;
                 }
             }
         } finally {
+            keyboard.restore();
             pointer.setVisible(false);
             // Phone disconnected: don't leave the pointer overlay running in the background.
             Shell.run("am", "stopservice", "-n", "com.epochiya.synced.cursor/.CursorService");

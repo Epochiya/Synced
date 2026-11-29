@@ -52,6 +52,12 @@ public class SettingsActivity extends Activity {
         option(ui, "Pointer speed", Prefs.POINTER_SPEED, Prefs.POINTER_SPEED_NAMES);
         option(ui, "Scroll speed", Prefs.SCROLL_SPEED, Prefs.SCROLL_SPEED_NAMES);
         option(ui, "Natural scrolling", Prefs.NATURAL_SCROLL, Prefs.ON_OFF);
+        option(ui, "Scroll wheel side", Prefs.WHEEL_SIDE, Prefs.WHEEL_SIDE_NAMES);
+
+        section(ui, "TV pointer and keyboard");
+        option(ui, "Pointer size", Prefs.POINTER_SIZE, Prefs.POINTER_SIZE_NAMES);
+        option(ui, "Pointer look", Prefs.POINTER_LOOK, Prefs.POINTER_LOOK_NAMES);
+        option(ui, "Hide the TV's keyboard while connected", Prefs.QUIET_KEYBOARD, Prefs.ON_OFF);
 
         section(ui, "Behavior");
         option(ui, "Phone volume buttons control TV", Prefs.VOLUME_KEYS, Prefs.ON_OFF);
@@ -94,6 +100,7 @@ public class SettingsActivity extends Activity {
         row.setOnClickListener(v -> {
             ui.haptic(v);
             prefs.cycle(key, values.length);
+            TvLink.get(this).applyPrefs();
             build();
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);

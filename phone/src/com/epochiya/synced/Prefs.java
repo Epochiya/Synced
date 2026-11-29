@@ -20,6 +20,13 @@ final class Prefs {
     static final String KEEP_AWAKE = "keepAwake";
     static final String MEDIA_ROW = "mediaRow";
     static final String LIVE_TYPING = "liveTyping";
+    static final String POINTER_SIZE = "pointerSize";
+    static final String POINTER_LOOK = "pointerLook";
+    static final String WHEEL_SIDE = "wheelSide";
+    static final String QUIET_KEYBOARD = "quietKeyboard";
+    static final String[] POINTER_SIZE_NAMES = {"Small", "Medium", "Large", "Huge"};
+    static final String[] POINTER_LOOK_NAMES = {"White arrow", "Black arrow", "Ring", "Dot"};
+    static final String[] WHEEL_SIDE_NAMES = {"Right", "Left"};
 
     static final int[] ACCENT_COLORS = {0xFF2DD4BF, 0xFF60A5FA, 0xFFA78BFA, 0xFFFB7185, 0xFFFBBF24, 0xFFA3E635};
     static final String[] ACCENT_NAMES = {"Teal", "Blue", "Violet", "Rose", "Amber", "Lime"};
@@ -48,7 +55,9 @@ final class Prefs {
             case NATURAL_SCROLL:
             case HAPTICS:
             case MEDIA_ROW:
-            case LIVE_TYPING: return sp.getInt(key, 1);
+            case LIVE_TYPING:
+            case POINTER_SIZE:
+            case QUIET_KEYBOARD: return sp.getInt(key, 1);
             default: return sp.getInt(key, 0);
         }
     }

@@ -157,14 +157,21 @@ final class Pages {
     View touchpad() {
         LinearLayout page = column();
         page.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(12));
-        // Touchpad with a scroll wheel strip down its right side.
+        // Touchpad with a scroll wheel strip down one side (right by default, left in Settings).
         LinearLayout area = row();
         TouchpadView pad = new TouchpadView(c, ui, link);
-        area.addView(pad, new LinearLayout.LayoutParams(0, MATCH, 1f));
         ScrollWheelView wheel = new ScrollWheelView(c, ui, link, true);
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(ui.dp(46), MATCH);
-        wlp.leftMargin = ui.dp(10);
-        area.addView(wheel, wlp);
+        boolean wheelLeft = ui.prefs.get(Prefs.WHEEL_SIDE) % Prefs.WHEEL_SIDE_NAMES.length == 1;
+        if (wheelLeft) {
+            wlp.rightMargin = ui.dp(10);
+            area.addView(wheel, wlp);
+            area.addView(pad, new LinearLayout.LayoutParams(0, MATCH, 1f));
+        } else {
+            area.addView(pad, new LinearLayout.LayoutParams(0, MATCH, 1f));
+            wlp.leftMargin = ui.dp(10);
+            area.addView(wheel, wlp);
+        }
         page.addView(area, new LinearLayout.LayoutParams(MATCH, 0, 1f));
 
         LinearLayout bar = row();

@@ -59,7 +59,7 @@ final class TvLink {
     private static final String CURSOR_PKG = "com.epochiya.synced.cursor";
     private static final String CURSOR_STAMP = "/data/local/tmp/synced-cursor.sha";
     private static final int KEY = 1, MOVE = 2, CLICK = 3, SCROLL = 4, TEXT = 5, CURSOR = 6,
-            LONG_PRESS = 7, TOUCH = 8, LAUNCH = 9, APPS = 10;
+            LONG_PRESS = 7, TOUCH = 8, LAUNCH = 9, APPS = 10, STYLE = 12, QUIET = 13;
 
     private static TvLink instance;
 
@@ -175,6 +175,7 @@ final class TvLink {
             startSender(gen, s);
             startReader(gen, in);
             setState(State.CONNECTED, target);
+            applyPrefs();
         } catch (IOException e) {
             if (c != null) c.close();
             if (gen != generation) return;
@@ -382,6 +383,18 @@ final class TvLink {
         send(out -> {
             out.writeByte(LAUNCH);
             out.writeUTF(component);
+        });
+    }
+
+    /** Sends the pointer's size and look, and whether the TV's own keyboard should stay hidden. */
+    void applyPrefs() {
+        Prefs p = new Prefs(context);
+        send(out -> {
+            out.writeByte(STYLE);
+            out.writeByte(p.get(Prefs.POINTER_SIZE) % Prefs.POINTER_SIZE_NAMES.length);
+            out.writeByte(p.get(Prefs.POINTER_LOOK) % Prefs.POINTER_LOOK_NAMES.length);
+            out.writeByte(QUIET);
+            out.writeBoolean(p.on(Prefs.QUIET_KEYBOARD));
         });
     }
 

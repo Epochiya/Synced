@@ -21,6 +21,37 @@ final class CursorLink {
     private DataOutputStream out;
     private long lastAttempt = -RETRY_MS;
 
+    private int styleSize = 1, styleLook = 0;
+
+    /** Waits up to {@code ms} for the pointer app to accept the connection; true once connected. */
+    boolean connectWithin(long ms) {
+        long end = SystemClock.uptimeMillis() + ms;
+        while (out == null && SystemClock.uptimeMillis() < end) {
+            lastAttempt = -RETRY_MS;
+            if (!connect()) SystemClock.sleep(150);
+        }
+        return out != null;
+    }
+
+    /** Pointer size step and look; remembered and re-sent after a reconnect. */
+    void style(int size, int look) {
+        styleSize = size;
+        styleLook = look;
+        if (out == null && !connect()) return;
+        sendStyle();
+    }
+
+    private void sendStyle() {
+        try {
+            out.writeInt(Integer.MIN_VALUE);
+            out.writeInt(styleSize);
+            out.writeInt(styleLook);
+            out.flush();
+        } catch (IOException e) {
+            close();
+        }
+    }
+
     void update(float x, float y, boolean visible) {
         if (out == null && !connect()) return;
         try {
@@ -42,7 +73,8 @@ final class CursorLink {
             socket.setTcpNoDelay(true);
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), PORT), 300);
             out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream(), 64));
-            return true;
+            sendStyle();
+            return out != null;
         } catch (IOException e) {
             close();
             return false;
