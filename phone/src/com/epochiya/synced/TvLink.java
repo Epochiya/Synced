@@ -192,12 +192,18 @@ final class TvLink {
             String tmp = "/data/local/tmp/synced-cursor.apk";
             c.push(cursor, tmp);
             String result = c.run("pm install -r " + tmp);
-            if (result.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE")) {
+            if (!result.contains("Success") && installed) {
+                // An older helper signed with another key, or with a higher version number (for example a test
+                // build), blocks the update. It holds no data, so replace it outright.
                 c.run("pm uninstall " + CURSOR_PKG);
                 result = c.run("pm install " + tmp);
             }
             c.run("rm " + tmp);
-            if (!result.contains("Success")) throw new IOException("The TV wouldn't install the pointer helper");
+            if (!result.contains("Success")) {
+                String reason = result.replaceAll("(?s).*(INSTALL_FAILED_[A-Z_]+).*", "$1").trim();
+                throw new IOException("The TV wouldn't install the pointer helper"
+                        + (reason.startsWith("INSTALL_FAILED_") ? " (" + reason + ")" : ""));
+            }
             c.run("echo " + sha + " > " + CURSOR_STAMP);
         }
         c.run("appops set " + CURSOR_PKG + " SYSTEM_ALERT_WINDOW allow");
